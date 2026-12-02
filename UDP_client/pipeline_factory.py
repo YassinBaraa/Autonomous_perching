@@ -17,11 +17,12 @@ if _IBVS_PATH not in sys.path:
     sys.path.insert(0, _IBVS_PATH)
 
 # --- Camera source selection ---
+# "econ"   = e-con See3CAM_24CUG USB camera (default; UVC, see EconSource.py)
 # "dsj"    = DSJ-3079-HE USB camera (default; standard UVC, see DSJSource.py)
 # "nicla"  = Nicla Vision camera over USB serial
 # "camera" = Raspberry Pi camera via picamera2
 # "mp4"    = a video file, for offline testing
-SOURCE_TYPE = "dsj"
+SOURCE_TYPE = "econ"
 MP4_PATH = None  # only used when SOURCE_TYPE == "mp4"; None = detection_pipeline/sources/example.mp4
 
 # --- Detection mode selection ---
@@ -81,7 +82,11 @@ def build_pipeline(record_prefix=None):
     detection_iterator = None
     try:
         _here = Path(_DETECTION_PIPELINE_PATH)
-        if SOURCE_TYPE == "dsj":
+        if SOURCE_TYPE == "econ":
+            from sources.EconSource import EconSource
+            dp_source = EconSource()
+            print("Camera: e-con See3CAM_24CUG")
+        elif SOURCE_TYPE == "dsj":
             from sources.DSJSource import DSJSource
             dp_source = DSJSource()
             print("Camera: DSJ-3079-HE")

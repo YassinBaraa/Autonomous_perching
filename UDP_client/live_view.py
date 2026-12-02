@@ -161,11 +161,13 @@ def set_confidence(value):
     return confidence_state()
 
 
-# Camera exposure (DSJ-3079-HE, UVC). exposure_time_absolute is in 0.1 ms (camera range 5 ms .. 1 s);
-# auto_exposure 1 = manual, 3 = automatic (aperture priority).
-CAMERA_GLOB = "/dev/v4l/by-id/*DSJ_UC60_Video*-video-index0"   # the device DSJSource opens
+# Camera exposure (UVC). exposure_time_absolute is in 0.1 ms (range read from the camera: DSJ 5 ms .. 1 s,
+# e-con 0 .. 1 s); auto_exposure 1 = manual; the automatic value differs: DSJ 3 (aperture priority),
+# e-con 0 (Auto Mode) -- read from the camera's menu.
+CAMERA_GLOBS = ("/dev/v4l/by-id/usb-e-con_systems_See3CAM_24CUG_*-video-index0",   # EconSource
+                "/dev/v4l/by-id/*DSJ_UC60_Video*-video-index0")                    # DSJSource
 EXPOSURE_UNIT_MS = 0.1
-AUTO_EXPOSURE_MANUAL, AUTO_EXPOSURE_AUTO = 1, 3
+AUTO_EXPOSURE_MANUAL = 1
 
 
 class CameraExposure:
@@ -174,7 +176,8 @@ class CameraExposure:
 
     def __init__(self):
         self._lock = threading.Lock()
-        devices = sorted(glob.glob(CAMERA_GLOB))
+        devices = [d for g in CAMERA_GLOBS for d in sorted(glob.glob(g))]
+        self.auto_value = 3
         self.device = devices[0] if devices else None
         self.min_ms, self.max_ms = 5.0, 1000.0
         self._state = dict(available=self.device is not None, auto=None, ms=None,
@@ -190,6 +193,15 @@ class CameraExposure:
         return r.stdout
 
     def _read_range(self):
+        try:
+            menu = self._ctl("--list-ctrls-menus")
+            m = re.search(r"auto_exposure\b.*\n((?:\s+\d+: .*\n)+)", menu)
+            if m:
+                modes = {int(i): n.strip().lower() for i, n in re.findall(r"(\d+): (.*)", m.group(1))}
+                self.auto_value = next((i for i, n in modes.items() if "aperture" in n),
+                                       next((i for i, n in modes.items() if "auto" in n), 3))
+        except Exception:
+            pass
         try:
             for line in self._ctl("--list-ctrls").splitlines():
                 if "exposure_time_absolute" in line:
@@ -237,7 +249,7 @@ class CameraExposure:
             return self.state()
         with self._lock:
             try:
-                self._ctl(f"--set-ctrl=auto_exposure={AUTO_EXPOSURE_AUTO}")
+                self._ctl(f"--set-ctrl=auto_exposure={self.auto_value}")
             except Exception as e:
                 self._state["error"] = f"exposure not changed: {e}"[:200]
                 return self.state()
