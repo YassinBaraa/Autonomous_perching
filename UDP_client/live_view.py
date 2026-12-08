@@ -39,7 +39,7 @@ import cv2
 import numpy as np
 
 LIVE_FPS = 10.0
-STREAM_SCALE = 0.5            # 1280x720 -> 640x360
+STREAM_SCALE = 0.5            # 720x1280 -> 360x640
 JPEG_QUALITY = 72
 SEEN_KEEP_S = 0.0             # a branch missing from the detection stays shown and clickable this long
                               # (was 1.5 s: the faded old masks over a moving image looked wrong)

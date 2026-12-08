@@ -96,7 +96,7 @@ git submodule update --init --recursive
 | Component | Details |
 |-----------|---------|
 | Compute | Raspberry Pi 5 |
-| AI accelerator | Hailo-8 AI HAT (hailort 4.23) |
+| AI accelerator | AI HAT+ 2, Hailo-10H (HailoRT 5.1, `hailo-h10-all`) |
 | Camera + ToF | Arduino Nicla Vision (OV5647 + VL53L1X), facing up |
 | Flight controller | Pixhawk (MAVROS / ArduPilot) |
 | Localization | None (no OptiTrack) |
