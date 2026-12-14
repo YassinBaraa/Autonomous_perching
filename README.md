@@ -30,12 +30,15 @@ swapping the AprilTag detector for this project's own `detection_pipeline` +
 `ibvs` output (branch candidate point instead of a tag), feeding
 `ibvs_perching`'s `ibvs/target_point` interface.
 
+**On this branch (`ros-docker`)** the vision and the controller run together on ROS in one Docker
+container, without the UDP link: see [perching_ros](perching_ros/README.md).
+
 ---
 
 ## Repository Structure
 
 This is the root repository. Subdirectories are git submodules (except
-`UDP_client`, a plain folder).
+`UDP_client` and `perching_ros`, plain folders).
 
 ```
 Autonomous_perching/
@@ -43,6 +46,7 @@ Autonomous_perching/
 ├── ibvs/                 # KLT feature tracking + proportional visual controller (from thesis)
 ├── ibvs_perching/        # ROS IBVS flight controller (AprilTag test rig; MAVROS body-rate control)
 ├── UDP_client/           # Entry point, recording, UDP send (from thesis)
+├── perching_ros/         # ROS package: complete pipeline in one Docker container
 ├── model_training/       # YOLOv8 training, SAM annotation, Hailo export (from thesis)
 └── UAV/                  # ROS flight_setup package, Pixhawk params, CAD (from thesis)
 ```

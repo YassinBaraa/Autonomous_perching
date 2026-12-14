@@ -1,0 +1,34 @@
+<launch>
+  <!-- The vision as a ROS node, with ibvs_perching's controller unchanged (controller:=false when
+       the controller is already running, as under start.sh). Extra arguments are passed on to
+       ibvs_udp.launch, e.g. mission_mode:=perch. The vision also reads the environment variables
+       the code always has: LIVE_VIEW, LIVE_VIEW_PORT, LIVE_VIEW_MANUAL, DETECTOR_MODEL. -->
+  <arg name="controller" default="true"/>
+  <arg name="namespace" default="$(optenv UAV_NAMESPACE red)"/>
+  <arg name="image_width" default="720"/>    <!-- the e-con frame, rotated to portrait -->
+  <arg name="image_height" default="1280"/>
+  <arg name="bind_ip" default="127.0.0.1"/>  <!-- the unused UDP receiver stays off the network -->
+
+  <arg name="detection_mode" default="branch"/>  <!-- branch | aruco -->
+  <arg name="code_root" default="$(find perching_ros)/vision_code"/>
+  <arg name="source" default="econ"/>            <!-- econ | dsj | mp4 -->
+  <arg name="video" default=""/>                 <!-- for source:=mp4 -->
+  <arg name="recordings_dir" default="/root/perching_recordings"/>
+  <arg name="image_rate" default="5"/>           <!-- detection/* images per second, at most -->
+
+  <include if="$(arg controller)" file="$(find ibvs_perching)/launch/ibvs_udp.launch" pass_all_args="true"/>
+
+  <group ns="$(arg namespace)">
+    <node pkg="perching_ros" type="vision_node.py" name="perching_vision" output="screen">
+      <env name="PYTHONUNBUFFERED" value="1"/>
+      <env name="LIVE_VIEW" value="$(optenv LIVE_VIEW 1)"/>   <!-- browser view, port 8080 -->
+      <env name="UAV_NAMESPACE" value="$(arg namespace)"/>
+      <param name="code_root" value="$(arg code_root)"/>
+      <param name="source" value="$(arg source)"/>
+      <param name="video" type="str" value="$(arg video)"/>
+      <param name="detection_mode" value="$(arg detection_mode)"/>
+      <param name="recordings_dir" value="$(arg recordings_dir)"/>
+      <param name="image_rate" value="$(arg image_rate)"/>
+    </node>
+  </group>
+</launch>

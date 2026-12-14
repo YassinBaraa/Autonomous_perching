@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>perching_ros</name>
+  <version>0.1.0</version>
+  <description>
+    The perching vision as a ROS node, started together with ibvs_perching's controller: the whole
+    pipeline on ROS, without the UDP link between the Pi and the container. vision_code/ is an
+    unchanged copy of the Pi's code (snapshot.sh).
+  </description>
+
+  <maintainer email="baraayassin05@gmail.com">Yassin Baraa</maintainer>
+  <license>TODO</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>ibvs_perching</exec_depend>
+</package>
