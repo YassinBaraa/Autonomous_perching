@@ -11,8 +11,9 @@ the vision runs on Raspberry Pi OS and sends the target point to the ROS contain
 | Controller | `ibvs_perching` | `ibvs_perching`, unchanged |
 | Container | `uav_ros_stack_binary` | `perching_ros`, built on an image of the former |
 
-The vision code is not modified. The node runs a byte-identical copy of `UDP_client`, `ibvs` and
-`detection_pipeline`, and only replaces the UDP socket with a ROS publisher.
+The vision code is not modified. `vision_code/` is a byte-identical copy of `UDP_client`, `ibvs` and
+`detection_pipeline` from the branch `add-size`; the node only replaces the UDP socket with a ROS
+publisher.
 
 **Status (2026-12-14).** Replays of two recorded flights and of the ArUco test video give the same
 target points as the UDP version (largest difference 1 px). The camera and the AI HAT+ 2 have been run
@@ -27,15 +28,16 @@ connected flight controller, and flight. The UDP version remains the fallback.
   `ibvs_perching` at `bc1789f` in `/root/uav_ws`). **This image is not published**; it exists only on
   the project's Raspberry Pi. Another image of the same stack can be given with
   `--build-arg BASE_IMAGE=<image>`.
-- The segmentation models `yolo*_seg.hef` in `detection_pipeline/model/`. They are not in git.
+- The segmentation models `yolo*_seg.hef`, at least `yolo26s_seg.hef`, in
+  `perching_ros/vision_code/detection_pipeline/model/`. They are not in git.
 
 ## Installation
 
 From the root of this repository, on the Raspberry Pi:
 
 ```bash
-git submodule update --init ibvs detection_pipeline
-CODE=$PWD perching_ros/snapshot.sh                       # copies the vision code and models into the package
+mkdir -p perching_ros/vision_code/detection_pipeline/model
+cp <models>/yolo*_seg.hef perching_ros/vision_code/detection_pipeline/model/
 docker build -t perching_ros:latest perching_ros/docker  # about 20 minutes, needs internet access
 perching_ros/docker/run.sh                               # creates the container and opens a shell in it
 ```
@@ -118,14 +120,20 @@ Names are relative to the vehicle's namespace (`UAV_NAMESPACE`, default `red`).
   The keys `r` and `1`-`9` of the UDP version work on this page, not in the terminal.
 - Every run is recorded to `~/perching_recordings` on the Pi (raw video, detection overlay, per-frame
   data). Recording cannot be switched off.
-- Overlay video after a run, on the Pi: `UDP_client/render_overlay.sh ~/perching_recordings/<date_time>`
+- Overlay video after a run, on the Pi:
+  `python3 perching_ros/vision_code/UDP_client/overlay.py ~/perching_recordings/<date_time>`
 
 ## Updating the vision code
 
-Change the code in `UDP_client`, `ibvs` or `detection_pipeline`, then run `snapshot.sh` again
-(`CODE=<repository>`; default `~/Autonomous_perching`) and restart the vision. `vision_code/VERSION`
-states the commits of the copy. The controller is the one in the container's `/root/uav_ws`, not the
-`ibvs_perching` submodule of this repository.
+The vision code is developed on the branch `add-size`. After a change there, run `snapshot.sh` with the
+path of that checkout (default `~/Autonomous_perching`) and restart the vision:
+
+```bash
+CODE=<checkout of add-size> perching_ros/snapshot.sh
+```
+
+`vision_code/VERSION` states the commits of the copy. The controller is the one in the container's
+`/root/uav_ws`.
 
 ## Files
 
@@ -136,7 +144,8 @@ states the commits of the copy. The controller is the one in the container's `/r
 | `scripts/py38_compat.py` | lets the container's Python 3.8 load the unmodified code |
 | `launch/perching.launch` | vision, optionally with the controller |
 | `start.sh` | complete pipeline in tmux |
-| `snapshot.sh` | copies the vision code into `vision_code/` (not in git) |
+| `vision_code/` | the vision code, unmodified |
+| `snapshot.sh` | refreshes `vision_code/` from a checkout of `add-size` |
 | `docker/` | image definition and container start script |
 | `tests/` | replay of recordings and comparison with the UDP version |
 

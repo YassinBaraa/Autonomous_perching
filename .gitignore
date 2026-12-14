@@ -1,28 +1,6 @@
-*.pt
-*/wandb
-*/runs
-*/.venv
-*/sam3
-*bag
+__pycache__/
+*.pyc
+*.hef
+*.bag
 *.mp4
-*.pdf
-
-# LaTeX build artifacts (paper/)
-*.aux
-*.bbl
-*.bcf
-*.blg
-*.fdb_latexmk
-*.fls
 *.log
-*.out
-*.run.xml
-*.toc
-*.synctex.gz
-
-
-*.zip
-__pycache__
-
-# exported ROS bags for the paper analysis (229 MB; regenerate with paper/scripts/export_bags.py)
-paper/data/bags/

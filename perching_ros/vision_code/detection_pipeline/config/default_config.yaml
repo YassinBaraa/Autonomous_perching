@@ -1,0 +1,47 @@
+# Detection Pipeline Configuration
+
+# Source Configuration
+source:
+  type: "econ"  # "econ", "dsj", "mp4", "camera", or "nicla"
+  video_path: "sources/example.mp4"  # Path to video file
+  nicla_serial_port: "/dev/ttyACM0"
+
+# Detector Configuration
+detector:
+  type: "hailo_seg"  # "yolo_seg" or "hailo_seg"
+  model_path: "model/yolo26s_seg.hef"
+  confidence_threshold: 0.3
+
+# e-con See3CAM_24CUG USB camera (if source type is "econ") -- UVC, global shutter,
+# MJPG 1280x720@60 / 1920x1080@60 / 1920x1200@55 (see sources/EconSource.py).
+# Resolved via udev by-id path; the size must be one of those modes.
+econ:
+  resolution_width: 1280
+  resolution_height: 720
+  fps: 60
+  exposure_ms: null   # null = camera auto-exposure (can drop fps in dim light); a number = fixed manual exposure in ms (camera range 0..1000)
+
+# DSJ-3079-HE USB camera (if source type is "dsj") -- standard UVC device,
+# resolved by udev by-id path (see sources/DSJSource.py); device/width/height/fps
+# below are only used if that resolution fails and it falls back to an index.
+dsj:
+  resolution_width: 1280
+  resolution_height: 720
+  fps: 30
+
+# Tracking: ByteTrack hysteresis + Kalman coasting (used by main.py and test_record.py)
+tracking:
+  track_activation_threshold: 0.3   # min conf to START a track (lower-conf dets only keep one alive)
+  lost_track_buffer: 30
+  minimum_consecutive_frames: 1
+  coast_frames: 0                   # Kalman-coast lost tracks this many frames (0 = off, implementation kept in trackers/TrackCoaster.py)
+
+# test_record.py: run the detector over recorded videos and save annotated output
+# (detector type/confidence and tracking settings come from the sections above:
+#  detector.type "hailo_seg" uses the AI HAT .hef, anything else the .pt below)
+test_record:
+  video_dir: "/home/crow-black/Autonomous_perching/UDP_client/recordings"  # absolute, or relative to detection_pipeline/
+  videos: ["20261002_145928_raw.mp4", "20261002_150100_raw.mp4", "20261002_151506_raw.mp4"]  # empty = every *.mp4 in video_dir
+  model_path: "model/best_small.pt"   # only used when detector.type is not "hailo_seg"
+  stages: [5]                 # 1=mask 2=heatmap 3=skeleton 4=candidates 5=full pipeline overlay
+  output_dir: "detection_test"
