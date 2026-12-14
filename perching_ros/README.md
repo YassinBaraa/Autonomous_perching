@@ -133,7 +133,7 @@ CODE=<checkout of add-size> perching_ros/snapshot.sh
 ```
 
 `vision_code/VERSION` states the commits of the copy. The controller is the one in the container's
-`/root/uav_ws`.
+`/root/uav_ws`; the folder `ibvs_perching/` of this branch is a copy of the same version.
 
 ## Files
 
