@@ -108,7 +108,7 @@ def build_pipeline(record_prefix=None):
             # Hailo AI HAT for every camera/source type (incl. mp4 playback),
             # so offline tests run the same .hef model as flight.
             from detectors.HailoSegDetector import HailoSegDetector
-            dp_detector = HailoSegDetector(hef_path=str(_here / "model" / "yolo26m_seg.hef"), conf=0.5)
+            dp_detector = HailoSegDetector(conf=0.5)   # model: DETECTOR_MODEL, see HailoSegDetector.py
             live_view.register_detector(dp_detector)   # its confidence threshold can be changed in the live view
             print("Detector: Hailo (.hef)")
 
